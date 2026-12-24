@@ -1019,12 +1019,12 @@
 <h1>skimage2.feature.graycomatrix<a class="headerlink" href="#skimage2-feature-graycomatrix" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="skimage2.feature.graycomatrix">
-<span class="sig-prename descclassname"><span class="pre">skimage2.feature.</span></span><span class="sig-name descname"><span class="pre">graycomatrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distances</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symmetric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-image/scikit-image/blob/main/src/skimage/../_skimage2/feature/texture.py#L15-L167"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#skimage2.feature.graycomatrix" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">skimage2.feature.</span></span><span class="sig-name descname"><span class="pre">graycomatrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distances</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symmetric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scikit-image/scikit-image/blob/main/src/skimage/../_skimage2/feature/texture.py#L15-L180"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#skimage2.feature.graycomatrix" title="Link to this definition">#</a></dt>
 <dd><p>Calculate the gray-level co-occurrence matrix.</p>
 <p>A gray level co-occurrence matrix is a histogram of co-occurring
 grayscale values at a given offset over an image.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.19: </span><code class="xref py py-obj docutils literal notranslate"><span class="pre">greymatrix</span></code> was renamed to <code class="xref py py-obj docutils literal notranslate"><span class="pre">graymatrix</span></code> in 0.19.</p>
+<p><span class="versionmodified changed">Changed in version 0.19: </span><code class="xref py py-obj docutils literal notranslate"><span class="pre">greycomatrix</span></code> was renamed to <a class="reference internal" href="#skimage2.feature.graycomatrix" title="skimage2.feature.graycomatrix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">graycomatrix</span></code></a> in 0.19.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1034,7 +1034,11 @@ If type is other than uint8, the argument <code class="xref py py-obj docutils l
 </dd>
 <dt><strong>distances</strong><span class="classifier">array_like</span></dt><dd><p>List of pixel pair distance offsets.</p>
 </dd>
-<dt><strong>angles</strong><span class="classifier">array_like</span></dt><dd><p>List of pixel pair angles in radians.</p>
+<dt><strong>angles</strong><span class="classifier">array_like</span></dt><dd><p>List of pixel pair angles in radians. For a given distance and angle,
+the second pixel of each pair is offset from the first by
+<code class="docutils literal notranslate"><span class="pre">round(sin(angle)</span> <span class="pre">*</span> <span class="pre">distance)</span></code> rows and <code class="docutils literal notranslate"><span class="pre">round(cos(angle)</span> <span class="pre">*</span>
+<span class="pre">distance)</span></code> columns. Rows increase downwards, so, as the image is
+usually displayed, angles increase clockwise. See the Examples.</p>
 </dd>
 <dt><strong>levels</strong><span class="classifier">int, optional</span></dt><dd><p>The input image should contain integers in [0, <code class="xref py py-obj docutils literal notranslate"><span class="pre">levels</span></code>-1],
 where levels indicate the number of gray-levels counted
@@ -1044,26 +1048,27 @@ As the output matrix is at least <code class="xref py py-obj docutils literal no
 be preferable to use binning of the input image rather than
 large values for <code class="xref py py-obj docutils literal notranslate"><span class="pre">levels</span></code>.</p>
 </dd>
-<dt><strong>symmetric</strong><span class="classifier">bool, optional</span></dt><dd><p>If True, the output matrix <code class="xref py py-obj docutils literal notranslate"><span class="pre">P[:,</span> <span class="pre">:,</span> <span class="pre">d,</span> <span class="pre">theta]</span></code> is symmetric. This
-is accomplished by ignoring the order of value pairs, so both
-(i, j) and (j, i) are accumulated when (i, j) is encountered
-for a given offset. The default is False.</p>
+<dt><strong>symmetric</strong><span class="classifier">bool, optional</span></dt><dd><p>If True, the output matrix <code class="xref py py-obj docutils literal notranslate"><span class="pre">P[:,</span> <span class="pre">:,</span> <span class="pre">d_idx,</span> <span class="pre">theta_idx]</span></code> is
+symmetric. This is accomplished by ignoring the order of value
+pairs, so both (i, j) and (j, i) are accumulated when (i, j) is
+encountered for a given offset. The default is False.</p>
 </dd>
-<dt><strong>normed</strong><span class="classifier">bool, optional</span></dt><dd><p>If True, normalize each matrix <code class="xref py py-obj docutils literal notranslate"><span class="pre">P[:,</span> <span class="pre">:,</span> <span class="pre">d,</span> <span class="pre">theta]</span></code> by dividing
-by the total number of accumulated co-occurrences for the given
-offset. The elements of the resulting matrix sum to 1. The
-default is False.</p>
+<dt><strong>normed</strong><span class="classifier">bool, optional</span></dt><dd><p>If True, normalize each matrix <code class="xref py py-obj docutils literal notranslate"><span class="pre">P[:,</span> <span class="pre">:,</span> <span class="pre">d_idx,</span> <span class="pre">theta_idx]</span></code> by
+dividing by the total number of accumulated co-occurrences for
+the given offset. The elements of the resulting matrix sum to 1.
+The default is False.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
 <dt><strong>P</strong><span class="classifier">4-D ndarray</span></dt><dd><p>The gray-level co-occurrence histogram. The value
-<code class="xref py py-obj docutils literal notranslate"><span class="pre">P[i,j,d,theta]</span></code> is the number of times that gray-level <code class="xref py py-obj docutils literal notranslate"><span class="pre">j</span></code>
-occurs at a distance <code class="xref py py-obj docutils literal notranslate"><span class="pre">d</span></code> and at an angle <code class="xref py py-obj docutils literal notranslate"><span class="pre">theta</span></code> from
-gray-level <code class="xref py py-obj docutils literal notranslate"><span class="pre">i</span></code>. If <code class="xref py py-obj docutils literal notranslate"><span class="pre">normed</span></code> is <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>, the output is of
-type uint32, otherwise it is float64. The dimensions are:
-levels x levels x number of distances x number of angles.</p>
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">P[i,</span> <span class="pre">j,</span> <span class="pre">d_idx,</span> <span class="pre">theta_idx]</span></code> is the number of times that
+gray-level <code class="xref py py-obj docutils literal notranslate"><span class="pre">j</span></code> occurs at a distance <code class="docutils literal notranslate"><span class="pre">distances[d_idx]</span></code> and at
+an angle <code class="docutils literal notranslate"><span class="pre">angles[theta_idx]</span></code> from gray-level <code class="xref py py-obj docutils literal notranslate"><span class="pre">i</span></code>. If <code class="xref py py-obj docutils literal notranslate"><span class="pre">normed</span></code>
+is <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a>, the output is of type uint32, otherwise it is
+float64. The dimensions are: levels x levels x number of
+distances x number of angles.</p>
 </dd>
 </dl>
 </dd>
@@ -1094,10 +1099,18 @@ Wiley-Interscience, 1993.</p>
 </div>
 </div>
 <p class="rubric">Examples</p>
-<p>Compute 4 GLCMs using 1-pixel distance and 4 different angles. For example,
-an angle of 0 radians refers to the neighboring pixel to the right;
-pi/4 radians to the top-right diagonal neighbor; pi/2 radians to the pixel
-above, and so forth.</p>
+<p>Compute 4 GLCMs using 1-pixel distance and 4 different angles. An angle
+is measured from the column axis (pointing right) towards the row axis
+(pointing down), so, as the image is usually displayed, angles increase
+clockwise:</p>
+<ul class="simple">
+<li><p>0 radians: the pixel to the right</p></li>
+<li><p>pi/4 radians: the pixel below and to the right</p></li>
+<li><p>pi/2 radians: the pixel below</p></li>
+<li><p>3*pi/4 radians: the pixel below and to the left</p></li>
+</ul>
+<p>Use negative angles for pixels above, for example -pi/2 for the pixel
+directly above.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
 <span class="gp">... </span>                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
 <span class="gp">... </span>                  <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
